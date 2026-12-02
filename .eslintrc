@@ -1,8 +1,7 @@
 {
-  "parser": "babel-eslint",
   "extends": "airbnb",
   "parserOptions": {
-    "ecmaVersion": 2017,
+    "ecmaVersion": 2022,
     "sourceType": "module",
     "ecmaFeatures": {
       "jsx": true,

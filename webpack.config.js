@@ -1,76 +1,28 @@
 const path = require('path');
 const webpack = require('webpack');
-const fs = require('fs');
 
 const rules = [
-  { test: /\.jsx?$/, loader: 'babel-loader', exclude: /node_modules/ },
+  { test: /\.jsx?$/, exclude: /node_modules/, use: 'babel-loader' },
   {
-    test: /\.css/,
-    use: [
-      'style-loader?sourcemap', 'css-loader?modules&importLoaders=1',
-    ],
+    test: /\.css$/,
+    use: ['style-loader', { loader: 'css-loader', options: { modules: { namedExport: false }, importLoaders: 1 } }],
   },
 ];
 
-module.exports = [{
-  entry: './src/ReactFilepicker',
+module.exports = [
+  { name: 'library', entry: './src/ReactFilepicker.jsx', filename: 'react-filepicker.js' },
+  { name: 'demo', entry: './src/demo.jsx', filename: 'demo.js' },
+].map(({ name, entry, filename }) => ({
+  name,
+  mode: 'production',
+  entry,
+  devtool: 'source-map',
+  resolve: { extensions: ['.js', '.jsx', '.json'] },
+  module: { rules },
+  plugins: [new webpack.ProvidePlugin({ filepicker: 'filepicker-js', 'window.filepicker': 'filepicker-js' })],
   output: {
     path: path.join(__dirname, 'dist'),
-    filename: 'react-filepicker.js',
-    libraryTarget: 'commonjs2',
+    filename,
+    library: name === 'library' ? { type: 'commonjs2' } : undefined,
   },
-  devtool: 'source-map',
-  resolve: {
-    modules: ['node_modules', 'src'],
-    extensions: ['.js', '.json', '.jsx'],
-  },
-  module: { rules },
-  plugins: [
-    new webpack.LoaderOptionsPlugin({
-      minimize: true,
-    }),
-    new webpack.DefinePlugin({
-      'process.env.NODE_ENV': JSON.stringify('production'),
-    }),
-    new webpack.optimize.UglifyJsPlugin({
-      sourceMap: true,
-      compress: {
-        warnings: false,
-      },
-    }),
-    new webpack.ProvidePlugin({
-      filepicker: 'filepicker-js',
-      'window.filepicker': 'filepicker-js'
-    }),
-  ],
-}, {
-  entry: './src/demo.jsx',
-  output: {
-    path: path.join(__dirname, 'dist'),
-    filename: 'demo.js'
-  },
-  devtool: 'source-map',
-  resolve: {
-    modules: ['node_modules', 'src'],
-    extensions: ['.json', '.js', '.jsx'],
-  },
-  module: { rules },
-  plugins: [
-    new webpack.LoaderOptionsPlugin({
-      minimize: true,
-    }),
-    new webpack.DefinePlugin({
-      'process.env.NODE_ENV': JSON.stringify('production'),
-    }),
-    new webpack.optimize.UglifyJsPlugin({
-      sourceMap: true,
-      compress: {
-        warnings: false,
-      },
-    }),
-    new webpack.ProvidePlugin({
-      filepicker: 'filepicker-js',
-      'window.filepicker': 'filepicker-js'
-    }),
-  ],
-}];
+}));
